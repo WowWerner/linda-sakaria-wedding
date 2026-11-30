@@ -11,7 +11,7 @@
  * That is fine for a short demo; the Supabase version stores them properly. The message is always the
  * fixed RSVP template, so this can't be used to send arbitrary texts.
  */
-import { readSendResult, rsvpText, toMsisdn } from '../supabase/functions/_shared/sms';
+import { readSendResult, rsvpText, toMsisdn } from '../supabase/functions/_shared/sms.js';
 
 const SEND_URL = 'https://rest.smsportal.com/v3/BulkMessages';
 const HOUR = 3_600_000;
