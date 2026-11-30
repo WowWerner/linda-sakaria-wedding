@@ -65,7 +65,7 @@
   position: absolute;
   inset: 0;
   transform: translate3d(0, var(--slide), var(--z, 0px));
-  will-change: transform;
+  will-change: transform, translate;
 }
 
 .env-back {
@@ -682,7 +682,38 @@
 .env-hints {
   bottom: 5%;
   bottom: calc(5% + 100lvh - 100svh);
+  transition: opacity 0.4s ease;
 }
+
+/*
+ * Phones: the card opens as one timed animation as soon as the guest starts scrolling, instead of
+ * following the finger. WebKit updates page styles at about 60 fps while a 120 Hz iPhone scrolls at
+ * 120, so scroll-linked growth judders; timed transform/opacity transitions run on the GPU at full rate.
+ * EnvelopeStage adds .is-touch on phones, and .is-full once the page has scrolled (removed back at the top).
+ */
+.stage.is-touch {
+  height: 140vh;
+  height: 140lvh;
+  animation: none;
+  --p: 0;
+  --slide: var(--base);
+}
+.stage.is-touch.is-full { --p: 1; }
+.stage.is-touch .env-piece {
+  translate: 0 calc(70% * var(--p));
+  transition: translate 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stage.is-touch .env-flap-wrap.top {
+  transition: --z 0s linear calc(1.3s + var(--flap-delay)), translate 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stage.is-touch .inv-card {
+  transition:
+    transform 1.8s cubic-bezier(0.22, 0.8, 0.26, 1.07),
+    scale 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    translate 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stage.is-touch .env-bloom { transition: opacity 0.9s ease; }
+.stage.is-full .env-hints { opacity: 0; }
 .inv-sheen {
   position: absolute;
   inset: 0;

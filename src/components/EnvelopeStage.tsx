@@ -82,6 +82,26 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const settled = phase === 'out';
+  // Phones open the card with a timed animation once scrolling starts (see .is-touch in envelope.css).
+  const [touch, setTouch] = useState(false);
+  const [full, setFull] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse) and (max-width: 767px)');
+    const sync = () => setTouch(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !touch) return;
+    const onScroll = () => setFull(window.scrollY - stage.offsetTop > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [touch]);
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -94,7 +114,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
   // position, linearly, so the card grows evenly with the finger.
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || CSS.supports?.('animation-timeline: view()')) return;
+    if (!stage || touch || CSS.supports?.('animation-timeline: view()')) return;
     const sticky = stage.firstElementChild as HTMLElement | null;
     let frame = 0;
     let last = '';
@@ -123,7 +143,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [touch]);
 
   // Tilt + light. Before the card is out the envelope sways and follows the pointer or the phone's
   // motion sensor. Once it is out: on phones the light eases to rest and the loop stops (sensor noise
@@ -215,7 +235,9 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
     <section
       id="home"
       ref={stageRef}
-      className={`stage ${reached('glowing') ? 'is-glowing' : ''} ${reached('open') ? 'is-open' : ''} ${reached('out') ? 'is-out' : ''}`}
+      className={`stage ${reached('glowing') ? 'is-glowing' : ''} ${reached('open') ? 'is-open' : ''} ${reached('out') ? 'is-out' : ''} ${
+        touch ? 'is-touch' : ''
+      } ${touch && full ? 'is-full' : ''}`}
     >
       <div className="stage-sticky">
         <FoilDefs />
