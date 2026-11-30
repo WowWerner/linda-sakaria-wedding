@@ -83,6 +83,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
   const [dust, setDust] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const settled = phase === 'out';
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -94,13 +95,19 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    const sticky = stage.firstElementChild as HTMLElement | null;
     let frame = 0;
+    let last = '';
     const update = () => {
       frame = 0;
-      const distance = stage.offsetHeight - window.innerHeight;
+      // Measure against the sticky stage (100svh), not window.innerHeight: on phones innerHeight
+      // changes as the address bar slides in and out, which made the card jump in size mid-scroll.
+      const distance = Math.max(1, stage.offsetHeight - (sticky?.offsetHeight ?? window.innerHeight));
       const raw = Math.min(1, Math.max(0, (window.scrollY - stage.offsetTop) / distance));
-      const eased = 1 - Math.pow(1 - raw, 2);
-      stage.style.setProperty('--p', eased.toFixed(4));
+      const eased = (1 - Math.pow(1 - raw, 2)).toFixed(4);
+      if (eased === last) return;
+      last = eased;
+      stage.style.setProperty('--p', eased);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -115,21 +122,27 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
     };
   }, []);
 
-  // Tilt + light. Keeps running after the card is out (the rig stops tilting in CSS, but the
-  // paper sheen and the card's foil still follow the pointer/gyro). Pauses when off-screen.
+  // Tilt + light. Before the card is out the envelope sways and follows the pointer or the phone's
+  // motion sensor. Once it is out: on phones the light eases to rest and the loop stops (sensor noise
+  // would otherwise restyle the whole card every frame while the guest scrolls); with a mouse it only
+  // runs while the pointer moves. Pauses when off-screen.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || prefersReducedMotion()) return;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
     let raf = 0;
     let inView = true;
     let interactive = false;
     const target = { x: 0, y: 0 };
-    const current = { x: 0, y: 0 };
+    const current = {
+      x: parseFloat(stage.style.getPropertyValue('--tx')) || 0,
+      y: parseFloat(stage.style.getPropertyValue('--ty')) || 0,
+    };
     const start = performance.now();
 
     const tick = (now: number) => {
       raf = 0;
-      if (!interactive) {
+      if (!interactive && !settled) {
         const t = (now - start) / 1000;
         target.x = Math.sin(t * 0.6) * 0.22;
         target.y = Math.cos(t * 0.45) * 0.16;
@@ -138,22 +151,29 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
       current.y += (target.y - current.y) * 0.06;
       stage.style.setProperty('--tx', current.x.toFixed(4));
       stage.style.setProperty('--ty', current.y.toFixed(4));
-      if (inView && !document.hidden) raf = requestAnimationFrame(tick);
+      const resting = settled && Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+      if (!resting && inView && !document.hidden) raf = requestAnimationFrame(tick);
     };
     const wake = () => {
       if (!raf && inView && !document.hidden) raf = requestAnimationFrame(tick);
     };
     const onMove = (e: PointerEvent) => {
+      if (settled && e.pointerType !== 'mouse') return;
       interactive = true;
       target.x = e.clientX / window.innerWidth - 0.5;
       target.y = e.clientY / window.innerHeight - 0.5;
+      wake();
     };
     const onOrient = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null) return;
+      if (settled || e.gamma == null || e.beta == null) return;
       interactive = true;
       target.x = clampHalf(e.gamma / 40);
       target.y = clampHalf((e.beta - 50) / 40);
     };
+    if (settled && coarse) {
+      target.x = 0;
+      target.y = 0;
+    }
     const io = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       wake();
@@ -171,7 +191,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
       window.removeEventListener('deviceorientation', onOrient);
       document.removeEventListener('visibilitychange', wake);
     };
-  }, []);
+  }, [settled]);
 
   const open = () => {
     if (phase !== 'sealed') return;

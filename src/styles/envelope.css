@@ -619,6 +619,8 @@
   transition: transform 1.8s cubic-bezier(0.22, 0.8, 0.26, 1.07);
   overflow: hidden;
   background: #ffffff;
+  /* The card is resized as you scroll; keep that work inside the card. */
+  contain: layout paint;
 }
 .stage.is-out .inv-card { transform: translateX(-50%) translateY(0) translateZ(-1px); }
 .inv-sheen {
@@ -704,6 +706,11 @@
   padding: 0.75px;
   opacity: 0.8;
   background-position: calc(46% + var(--tx) * 160%) calc(54% + var(--ty) * 160%);
+}
+
+/* Phones: the pearlescent band is a full-card blended layer that repaints on every scroll frame. */
+@media (hover: none) {
+  .inv-foil { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,7 @@ import { couple } from '@/data/wedding';
 import { storyCopy } from '@/data/story';
 import { chapterTitle, formatLongDate, photoSrc, story } from '@/features/story/story';
 import { createRoom } from './engine';
+import ReactionBar from './ReactionBar';
 import type { RoomEngine, RoomInput, RoomState } from './types';
 
 type Props = {
@@ -145,6 +146,12 @@ export default function RoomView({ active, start, onOpenPhoto, onUnsupported, on
                 <ChevronRight className="h-5 w-5" />
               </button>
             </div>
+
+            {photo && state?.settled && (
+              <div key={photo.id} className="room-reactions">
+                <ReactionBar photoId={photo.id} compact />
+              </div>
+            )}
 
             <div className="room-scrubber" style={{ '--p': state?.progress ?? 0 } as CSSProperties}>
               <span className="room-scrubber-fill" />

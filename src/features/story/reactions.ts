@@ -5,6 +5,10 @@ import { uuid } from '@/lib/uuid';
 /**
  * Guest reactions on story photos. No sign-in: each browser gets a random id (kept in localStorage)
  * and the database functions only ever count reactions and tell this browser which ones are its own.
+ *
+ * Until the reactions migration is applied on Supabase, reactions run in 'local' mode: they work and
+ * are remembered on this device, but are not shared. Once the database functions exist, the shared
+ * counts take over automatically.
  */
 
 export const REACTION_IDS = ['love', 'haha', 'wow', 'cheers'] as const;
@@ -13,11 +17,12 @@ export type Tally = { total: number; mine: boolean };
 type PhotoTallies = Partial<Record<ReactionId, Tally>>;
 
 type State = {
-  status: 'idle' | 'loading' | 'ready' | 'error';
+  status: 'idle' | 'loading' | 'ready' | 'local' | 'error';
   byPhoto: Readonly<Record<string, PhotoTallies>>;
 };
 
 const STORAGE_KEY = 'ls-wedding-guest';
+const LOCAL_KEY = 'ls-wedding-reactions';
 const EMPTY: Tally = { total: 0, mine: false };
 
 let state: State = { status: 'idle', byPhoto: {} };
@@ -54,10 +59,45 @@ function guest(): string {
 
 type Row = { photo_id: string; reaction: ReactionId; total: number; mine: boolean };
 
+type LocalStore = Record<string, ReactionId[]>;
+
+function readLocal(): LocalStore {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '{}') as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as LocalStore) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocal(store: LocalStore) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
+  } catch {
+    // Storage blocked: reactions still work until the page is closed.
+  }
+}
+
+const fromLocal = (store: LocalStore) =>
+  Object.fromEntries(
+    Object.entries(store).map(([photoId, ids]) => [
+      photoId,
+      Object.fromEntries(ids.filter((r) => REACTION_IDS.includes(r)).map((r) => [r, { total: 1, mine: true }])) as PhotoTallies,
+    ]),
+  );
+
+/** The database functions are missing (migration not applied yet), as opposed to a passing outage. */
+const isMissingFunction = (error: { code?: string; message?: string } | null) =>
+  !!error && (error.code === 'PGRST202' || /could not find the function/i.test(error.message ?? ''));
+
 export async function loadReactions() {
   if (state.status === 'loading' || state.status === 'ready') return;
   setState({ ...state, status: 'loading' });
   const { data, error } = await supabase.rpc('get_photo_reactions', { p_client: guest() });
+  if (isMissingFunction(error)) {
+    setState({ status: 'local', byPhoto: fromLocal(readLocal()) });
+    return;
+  }
   if (error || !Array.isArray(data)) {
     console.error('Could not load photo reactions:', error?.message);
     setState({ ...state, status: 'error' });
@@ -77,6 +117,16 @@ export async function toggleReaction(photoId: string, reaction: ReactionId): Pro
   inFlight.add(key);
   const before = state.byPhoto[photoId]?.[reaction] ?? EMPTY;
   setTally(photoId, reaction, { total: Math.max(0, before.total + (before.mine ? -1 : 1)), mine: !before.mine });
+
+  if (state.status === 'local') {
+    const store = readLocal();
+    const mine = store[photoId] ?? [];
+    const next = before.mine ? mine.filter((r) => r !== reaction) : [...mine.filter((r) => r !== reaction), reaction];
+    writeLocal({ ...store, [photoId]: next });
+    inFlight.delete(key);
+    return true;
+  }
+
   try {
     const { data, error } = await supabase.rpc('toggle_photo_reaction', {
       p_photo: photoId,

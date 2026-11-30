@@ -20,7 +20,8 @@ const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 function measure() {
   frame = 0;
-  const vh = window.innerHeight;
+  // clientHeight stays put while a phone's address bar slides; innerHeight does not.
+  const vh = document.documentElement.clientHeight || window.innerHeight;
   entries.forEach((e) => {
     if (!e.visible) return;
     const r = e.el.getBoundingClientRect();

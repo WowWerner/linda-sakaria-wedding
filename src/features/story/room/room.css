@@ -45,6 +45,7 @@
   animation: roomFadeUp 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 .room-chapter { animation: roomFadeUp 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+.room-reactions { animation: roomFadeUp 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) 0.08s both; }
 @keyframes roomFadeUp {
   from { opacity: 0; transform: translateY(10px); }
 }
@@ -124,6 +125,14 @@
   transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.15s;
 }
 .reaction-btn:hover { border-color: rgba(225, 203, 152, 0.5); color: #fff; }
+.reaction-btn.is-compact {
+  height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0 0.6rem;
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 .reaction-btn:active { transform: scale(0.94); }
 .reaction-btn:disabled { opacity: 0.35; pointer-events: none; }
 .reaction-btn.is-mine {
@@ -196,5 +205,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .room-overlay, .room-caption, .room-chapter, .browse-thumb, .reaction-pop { animation: none !important; }
+  .room-overlay, .room-caption, .room-chapter, .room-reactions, .browse-thumb, .reaction-pop { animation: none !important; }
 }
