@@ -108,6 +108,30 @@ export function gateTexture(opts: { label: string; title: string; meta: string }
   return toTexture(c);
 }
 
+/**
+ * "Linda & Sakaria" in the script face, but with Cormorant's italic ampersand, which reads clearly as "&".
+ * Centred on x; shrinks to fit maxWidth.
+ */
+function drawNames(ctx: CanvasRenderingContext2D, names: string, x: number, y: number, maxWidth: number, size: number) {
+  const [a, b] = names.split(' & ');
+  const parts = b === undefined ? [names] : [`${a} `, '&', ` ${b}`];
+  const fontOf = (text: string, s: number) => (text === '&' ? `italic 400 ${s * 0.95}px ${SERIF}` : `${s}px ${SCRIPT}`);
+  const widthAt = (s: number) =>
+    parts.reduce((w, t) => {
+      ctx.font = fontOf(t, s);
+      return w + ctx.measureText(t).width;
+    }, 0);
+  let s = size;
+  while (widthAt(s) > maxWidth && s > 24) s -= 4;
+  let cx = x - widthAt(s) / 2;
+  ctx.textAlign = 'left';
+  for (const t of parts) {
+    ctx.font = fontOf(t, s);
+    ctx.fillText(t, cx, y);
+    cx += ctx.measureText(t).width;
+  }
+}
+
 /** Entrance title. Aspect 1.6 : 1. */
 export function titleTexture(opts: { names: string; title: string; hint: string }) {
   const W = 1024;
@@ -118,13 +142,11 @@ export function titleTexture(opts: { names: string; title: string; hint: string 
   ctx.fillStyle = 'rgba(225, 203, 152, 0.95)';
   spaced(ctx, opts.title.toUpperCase(), W / 2, 150, 16);
 
-  ctx.textAlign = 'center';
   ctx.shadowColor = 'rgba(255, 200, 110, 0.4)';
   ctx.shadowBlur = 28;
-  const s = fitFont(ctx, opts.names, SCRIPT, 170, W * 0.94);
-  ctx.font = `${s}px ${SCRIPT}`;
   ctx.fillStyle = gold(ctx, 220, 400);
-  ctx.fillText(opts.names, W / 2, 360);
+  drawNames(ctx, opts.names, W / 2, 360, W * 0.94, 170);
+  ctx.textAlign = 'center';
 
   ctx.shadowBlur = 0;
   ctx.font = `italic 400 46px ${SERIF}`;

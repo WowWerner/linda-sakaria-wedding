@@ -38,6 +38,12 @@
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-stone-700 transition-all duration-300 hover:border-stone-700 hover:bg-stone-800 hover:text-ivory-50;
   }
+  /* The script font's "&" reads as a squiggle; use Cormorant's classic italic ampersand instead. */
+  .amp {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+  }
   .field {
     @apply w-full rounded-xl border border-ivory-400 bg-white/70 px-4 py-3 text-stone-800 placeholder:text-stone-400 outline-none transition focus:border-sage-500 focus:bg-white focus:ring-4 focus:ring-sage-200;
   }
@@ -141,8 +147,10 @@
   left: 50%;
   top: 50%;
   padding: 0.18em 0.32em;
-  font-family: 'Pinyon Script', cursive;
-  font-size: clamp(11rem, 62vw, 23rem);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(9rem, 48vw, 19rem);
   line-height: 1;
   color: transparent;
   background: linear-gradient(115deg, #7d5f26 0%, #b8954b 22%, #f3e3b3 38%, #cfb06c 50%, #8a6a2c 66%, #e1c27a 82%, #957638 100%);

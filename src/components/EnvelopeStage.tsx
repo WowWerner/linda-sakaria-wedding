@@ -225,7 +225,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
                 <p className="eyebrow mt-2">invite you to the wedding of</p>
                 <h1 className="mt-4 font-script leading-[1.05] text-stone-800" style={{ fontSize: 'clamp(3.25rem, 9vw, 6.5rem)' }}>
                   {couple.bride.short}
-                  <span className="block font-serif text-[0.45em] text-gold-500">&amp;</span>
+                  <span className="amp block text-[0.5em] text-gold-500">&amp;</span>
                   {couple.groom.short}
                 </h1>
                 <div className="mt-5 flex items-center gap-4">
@@ -264,7 +264,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
             <img src="/floral-corner-clear.webp" alt="" aria-hidden className="env-floral absolute -bottom-6 -right-6 w-[40vw] max-w-[300px] rotate-180" />
             <div className="env-names absolute inset-x-0 bottom-[19%] text-center">
               <p className="font-script text-4xl text-stone-800 sm:text-5xl">
-                {couple.bride.short} <span className="text-gold-500">&amp;</span> {couple.groom.short}
+                {couple.bride.short} <span className="amp text-gold-500">&amp;</span> {couple.groom.short}
               </p>
               <p className="mt-2 font-serif tracking-[0.4em] text-stone-600">30 &bull; 07 &bull; 2027</p>
             </div>

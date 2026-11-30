@@ -19,7 +19,7 @@ export default function Intro() {
         <Reveal delay={150}>
           <h2 className="mt-4 font-script text-6xl text-stone-800 sm:text-7xl">
             {couple.bride.short}
-            <span className="text-gold-500">&amp;</span> {couple.groom.short}
+            <span className="amp text-gold-500">&amp;</span> {couple.groom.short}
           </h2>
         </Reveal>
 

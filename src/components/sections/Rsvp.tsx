@@ -10,12 +10,32 @@ import { toMsisdn } from '../../../supabase/functions/_shared/sms';
 type Props = { onWishPosted: () => void };
 type SmsState = 'none' | 'sending' | 'sent';
 
-/** Asks the rsvp-sms edge function to text this reply. Quietly gives up after 12s or on any error. */
-async function requestText(id: string): Promise<boolean> {
+type SavedReply = { id: string; name: string; phone: string; attending: boolean; guests: number };
+
+const SMS_ENDPOINT = import.meta.env.VITE_SMS_ENDPOINT;
+
+/** Temporary path: the Vercel function, which is given the reply itself (there is no database lookup). */
+async function viaEndpoint(url: string, { name, phone, attending, guests }: SavedReply) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone, attending, guests }),
+  });
+  return res.ok ? ((await res.json()) as { status?: string }) : null;
+}
+
+/** Supabase path: the edge function looks the reply up by id, so the browser cannot choose who is texted. */
+async function viaSupabase(id: string) {
+  const { data, error } = await supabase.functions.invoke<{ status?: string }>('rsvp-sms', { body: { id } });
+  return error ? null : data;
+}
+
+/** Asks for a confirmation text for a saved reply. Quietly gives up after 12s or on any error. */
+async function requestText(reply: SavedReply): Promise<boolean> {
   const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 12_000));
-  const call = supabase.functions.invoke<{ status?: string }>('rsvp-sms', { body: { id } });
+  const call = SMS_ENDPOINT ? viaEndpoint(SMS_ENDPOINT, reply) : viaSupabase(reply.id);
   const res = await Promise.race([call, timeout]).catch(() => null);
-  return !!res && !res.error && res.data?.status === 'sent';
+  return res?.status === 'sent';
 }
 
 /** Tap-to-call for guests who would rather reply by phone. */
@@ -99,7 +119,8 @@ export default function Rsvp({ onWishPosted }: Props) {
     if (mobile) {
       setSmsTo(mobile);
       setSms('sending');
-      setSms((await requestText(id)) ? 'sent' : 'none');
+      const sent = await requestText({ id, name: name.trim(), phone: mobile, attending, guests: attending ? guests : 0 });
+      setSms(sent ? 'sent' : 'none');
     }
   };
 

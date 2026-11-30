@@ -1,0 +1,7 @@
+# Environment values are set on Vercel, never uploaded
+.env
+.env.*
+node_modules
+dist
+.claude
+.bolt
