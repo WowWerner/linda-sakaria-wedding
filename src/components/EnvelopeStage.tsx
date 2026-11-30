@@ -92,30 +92,23 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
     return () => pending.forEach(window.clearTimeout);
   }, []);
 
+  // Fallback for browsers without scroll-driven animations (see envelope.css): set --p from the scroll
+  // position, linearly, so the card grows evenly with the finger.
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || CSS.supports?.('animation-timeline: view()')) return;
     const sticky = stage.firstElementChild as HTMLElement | null;
     let frame = 0;
     let last = '';
     const update = () => {
       frame = 0;
-      // Measure against the sticky stage (100svh), not window.innerHeight: on phones innerHeight
-      // changes as the address bar slides in and out, which made the card jump in size mid-scroll.
+      // Measure against the sticky stage, not window.innerHeight: on phones innerHeight changes as
+      // the address bar slides in and out.
       const distance = Math.max(1, stage.offsetHeight - (sticky?.offsetHeight ?? window.innerHeight));
-      const raw = Math.min(1, Math.max(0, (window.scrollY - stage.offsetTop) / distance));
-      const eased = (1 - Math.pow(1 - raw, 2)).toFixed(4);
-      if (eased === last) return;
-      last = eased;
-      stage.style.setProperty('--p', eased);
-      // Zoom for the card's text block: the card grows from its starting size to the full screen.
-      const p = Number(eased);
-      const vw = document.documentElement.clientWidth;
-      const sh = sticky?.offsetHeight ?? window.innerHeight;
-      const cw = Math.min(vw * 0.8, 560);
-      const ch = sh * 0.86;
-      const zoom = Math.min((cw + (vw - cw) * p) / cw, (ch + (sh - ch) * p) / ch);
-      stage.style.setProperty('--cs', zoom.toFixed(4));
+      const p = Math.min(1, Math.max(0, (window.scrollY - stage.offsetTop) / distance)).toFixed(4);
+      if (p === last) return;
+      last = p;
+      stage.style.setProperty('--p', p);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -344,12 +337,12 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
 
         <div className="env-hints pointer-events-none absolute inset-x-0 z-[8] flex justify-center">
           {phase === 'sealed' && (
-            <span className="animate-float rounded-full border border-stone-400/50 bg-white/50 px-5 py-2.5 text-[11px] uppercase tracking-[0.35em] text-stone-700 backdrop-blur-sm">
+            <span className="animate-float rounded-full border border-stone-400/50 bg-white/75 px-5 py-2.5 text-[11px] uppercase tracking-[0.35em] text-stone-700">
               Tap to view invitation
             </span>
           )}
           {phase === 'out' && (
-            <span className="flex animate-tick flex-col items-center gap-1 rounded-full bg-white/60 px-5 py-2 text-[11px] uppercase tracking-[0.35em] text-stone-700 backdrop-blur-sm">
+            <span className="flex animate-tick flex-col items-center gap-1 rounded-full bg-white/80 px-5 py-2 text-[11px] uppercase tracking-[0.35em] text-stone-700">
               Scroll to open your invitation
               <ChevronDown className="h-5 w-5 animate-bounce" />
             </span>
