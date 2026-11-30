@@ -160,7 +160,7 @@ export default function Rsvp({ onWishPosted }: Props) {
             <input id="name" className="field" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
           </div>
           <div>
-            <label htmlFor="phone" className="eyebrow mb-2 block">Mobile number (optional)</label>
+            <label htmlFor="phone" className="eyebrow mb-2 block">Mobile number</label>
             <input
               id="phone"
               type="tel"

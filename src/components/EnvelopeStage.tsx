@@ -108,17 +108,29 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
       if (eased === last) return;
       last = eased;
       stage.style.setProperty('--p', eased);
+      // Zoom for the card's text block: the card grows from its starting size to the full screen.
+      const p = Number(eased);
+      const vw = document.documentElement.clientWidth;
+      const sh = sticky?.offsetHeight ?? window.innerHeight;
+      const cw = Math.min(vw * 0.8, 560);
+      const ch = sh * 0.86;
+      const zoom = Math.min((cw + (vw - cw) * p) / cw, (ch + (sh - ch) * p) / ch);
+      stage.style.setProperty('--cs', zoom.toFixed(4));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
     update();
+    const onResize = () => {
+      last = '';
+      onScroll();
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -232,34 +244,39 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
             <div className="inv-sheen" aria-hidden />
             <div className="inv-foil" aria-hidden />
 
-            <div className="relative flex h-full flex-col items-center justify-between px-8 py-[9%] text-center">
-              <div className="flex flex-col items-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gold-400/70">
-                  <span className="font-script text-2xl text-stone-800">{couple.initials}</span>
-                </span>
-                <p className="eyebrow mt-4">Dear family and friends</p>
-              </div>
-
-              <div className="flex flex-col items-center">
-                <p className="font-serif text-lg italic text-stone-500 sm:text-xl">together with their families</p>
-                <p className="eyebrow mt-2">invite you to the wedding of</p>
-                <h1 className="mt-4 font-script leading-[1.05] text-stone-800" style={{ fontSize: 'clamp(3.25rem, 9vw, 6.5rem)' }}>
-                  {couple.bride.short}
-                  <span className="amp block text-[0.5em] text-gold-500">&amp;</span>
-                  {couple.groom.short}
-                </h1>
-                <div className="mt-5 flex items-center gap-4">
-                  <span className="h-px w-10 bg-gold-400" />
-                  <p className="font-serif text-xl tracking-[0.35em] text-stone-700 sm:text-2xl">30 &bull; 07 &bull; 2027</p>
-                  <span className="h-px w-10 bg-gold-400" />
+            {/* Laid out once at the starting card size and zoomed as the card grows, so the text never re-wraps mid-scroll. */}
+            <div className="inv-content">
+              <div className="flex h-full flex-col items-center justify-between px-8 py-[9%] text-center">
+                <div className="flex flex-col items-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gold-400/70">
+                    <span className="font-script text-2xl text-stone-800">{couple.initials}</span>
+                  </span>
+                  <p className="eyebrow mt-4">Dear family and friends</p>
                 </div>
-                <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-stone-500">Okahao ELCIN Church &middot; 10H00</p>
-              </div>
 
-              <a href="#intro" aria-label="Scroll to the invitation" className="flex flex-col items-center gap-1 text-stone-500 transition-colors hover:text-stone-800">
-                <span className="text-[10px] uppercase tracking-[0.35em]">Scroll</span>
-                <ChevronDown className="h-5 w-5 animate-bounce" />
-              </a>
+                <div className="flex flex-col items-center">
+                  <p className="font-serif text-lg italic text-stone-500 sm:text-xl">together with their families</p>
+                  <p className="eyebrow mt-2">invite you to the wedding of</p>
+                  <h1 className="mt-4 font-script leading-[1.05] text-stone-800" style={{ fontSize: 'clamp(3.25rem, 9vw, 6.5rem)' }}>
+                    {couple.bride.short}
+                    <span className="amp block text-[0.5em] text-gold-500">&amp;</span>
+                    {couple.groom.short}
+                  </h1>
+                  <div className="mt-5 flex items-center gap-4">
+                    <span className="hidden h-px w-10 bg-gold-400 sm:block" />
+                    <p className="whitespace-nowrap font-serif text-lg tracking-[0.3em] text-stone-700 sm:text-2xl sm:tracking-[0.35em]">30 &bull; 07 &bull; 2027</p>
+                    <span className="hidden h-px w-10 bg-gold-400 sm:block" />
+                  </div>
+                  <p className="mt-3 whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-stone-500 sm:text-[11px] sm:tracking-[0.25em]">
+                    Okahao ELCIN Church &middot; 10H00
+                  </p>
+                </div>
+
+                <a href="#intro" aria-label="Scroll to the invitation" className="flex flex-col items-center gap-1 text-stone-500 transition-colors hover:text-stone-800">
+                  <span className="text-[10px] uppercase tracking-[0.35em]">Scroll</span>
+                  <ChevronDown className="h-5 w-5 animate-bounce" />
+                </a>
+              </div>
             </div>
             <div className="inv-glint" aria-hidden />
           </article>
@@ -325,7 +342,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
         </div>
         {dust && <GoldDust onDone={() => setDust(false)} />}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-[5%] z-[8] flex justify-center">
+        <div className="env-hints pointer-events-none absolute inset-x-0 z-[8] flex justify-center">
           {phase === 'sealed' && (
             <span className="animate-float rounded-full border border-stone-400/50 bg-white/50 px-5 py-2.5 text-[11px] uppercase tracking-[0.35em] text-stone-700 backdrop-blur-sm">
               Tap to view invitation

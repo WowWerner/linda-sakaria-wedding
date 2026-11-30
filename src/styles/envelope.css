@@ -29,11 +29,13 @@
 }
 /* Envelope drops part-way so the card visibly rises out of the pocket. */
 .stage.is-out { --base: 40%; }
+/* Full screen with the browser bar hidden (lvh), so no strip of page shows when a phone's address bar
+   slides away. While the bar is showing, the bottom sliver sits under it; the hints are lifted to match. */
 .stage-sticky {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
   perspective: 1300px;
   background: #e9dfcc;
@@ -623,6 +625,20 @@
   contain: layout paint;
 }
 .stage.is-out .inv-card { transform: translateX(-50%) translateY(0) translateZ(-1px); }
+.inv-content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  height: calc(100vh * 0.86);
+  height: calc(100lvh * 0.86);
+  transform: translate(-50%, -50%) scale(var(--cs, 1));
+  will-change: transform;
+}
+.env-hints {
+  bottom: 5%;
+  bottom: calc(5% + 100lvh - 100svh);
+}
 .inv-sheen {
   position: absolute;
   inset: 0;
