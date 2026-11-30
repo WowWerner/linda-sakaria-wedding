@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
 import { chapterTitle, formatLongDate, photoSrc, photoSrcSet, story, type StoryPhoto } from '@/features/story/story';
+import ReactionBar from './ReactionBar';
 
 type Props = { index: number; onIndex: (i: number) => void; onClose: () => void };
 
@@ -169,18 +170,24 @@ export default function Lightbox({ index, onIndex, onClose }: Props) {
         </button>
       </div>
 
-      <div className="relative z-10 flex flex-wrap items-end justify-between gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-        <div className="min-w-0">
-          <p className="font-serif text-xl italic leading-tight">{formatLongDate(photo)}</p>
-          {chapter && (
-            <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold-300">
-              Chapter {chapterIndex + 1} &middot; {chapterTitle(chapter, chapterIndex)}
-            </p>
-          )}
+      <div className="relative z-10 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+        <p className="font-serif text-xl italic leading-tight">{formatLongDate(photo)}</p>
+        {chapter && (
+          <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-gold-300">
+            Chapter {chapterIndex + 1} &middot; {chapterTitle(chapter, chapterIndex)}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <ReactionBar photoId={photo.id} />
+          <a
+            href={photoSrc(photo, 2048)}
+            download={fileName(photo)}
+            aria-label="Save photo"
+            className="btn-primary !bg-ivory-50 !px-4 !py-2.5 !text-stone-900 hover:!bg-gold-300 sm:!px-5"
+          >
+            <Download className="h-4 w-4" /> <span className="hidden sm:inline">Save photo</span>
+          </a>
         </div>
-        <a href={photoSrc(photo, 2048)} download={fileName(photo)} className="btn-primary !bg-ivory-50 !px-5 !py-2.5 !text-stone-900 hover:!bg-gold-300">
-          <Download className="h-4 w-4" /> Save photo
-        </a>
       </div>
     </div>
   );

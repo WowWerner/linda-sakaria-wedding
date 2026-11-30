@@ -79,8 +79,6 @@ export const calendarEvent = {
     '10H00: Matrimonial Service at Okahao ELCIN Church, Okahao, Namibia\nTime to be confirmed: Reception at Tate Temus Hango Iyambo Residence, Eyaalala Iya Kashenda (Oshukwa), Namibia',
 };
 
-export const giftStores = ['Store one (branch)', 'Store two (branch)'];
-
 export const dressCode = [
   {
     day: 'Day 1',

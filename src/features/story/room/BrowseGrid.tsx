@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Heart } from 'lucide-react';
+import { totalFor, useReactions } from '@/features/story/reactions';
 import { chapterLine, chapterTitle, formatShortDate, photoSrc, story, type StoryPhoto } from '@/features/story/story';
 
 type Props = { startChapterId?: string; onOpen: (index: number) => void };
@@ -6,7 +8,9 @@ type Props = { startChapterId?: string; onOpen: (index: number) => void };
 const monthName = (p: StoryPhoto) =>
   new Date(Date.UTC(p.year, p.month, 1)).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
-function Thumb({ photo, onOpen, i }: { photo: StoryPhoto; onOpen: (index: number) => void; i: number }) {
+type ThumbProps = { photo: StoryPhoto; onOpen: (index: number) => void; i: number; reactions: number };
+
+function Thumb({ photo, onOpen, i, reactions }: ThumbProps) {
   const [loaded, setLoaded] = useState(false);
   return (
     <button
@@ -25,6 +29,11 @@ function Thumb({ photo, onOpen, i }: { photo: StoryPhoto; onOpen: (index: number
         className={`h-full w-full object-cover transition duration-700 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
       <span className="browse-thumb-date">{formatShortDate(photo)}</span>
+      {reactions > 0 && (
+        <span className="browse-thumb-react" aria-label={`${reactions} reaction${reactions > 1 ? 's' : ''}`}>
+          <Heart className="h-3 w-3" fill="currentColor" strokeWidth={0} /> {reactions}
+        </span>
+      )}
     </button>
   );
 }
@@ -33,6 +42,7 @@ function Thumb({ photo, onOpen, i }: { photo: StoryPhoto; onOpen: (index: number
 export default function BrowseGrid({ startChapterId, onOpen }: Props) {
   const { chapters } = story;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const reactions = useReactions();
   const [current, setCurrent] = useState<string | undefined>(startChapterId ?? chapters[0]?.id);
 
   const grouped = useMemo(
@@ -118,7 +128,7 @@ export default function BrowseGrid({ startChapterId, onOpen }: Props) {
                 </p>
                 <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-1.5 md:grid-cols-5 lg:grid-cols-6">
                   {m.photos.map((p, i) => (
-                    <Thumb key={p.id} photo={p} onOpen={onOpen} i={i} />
+                    <Thumb key={p.id} photo={p} onOpen={onOpen} i={i} reactions={totalFor(reactions, p.id)} />
                   ))}
                 </div>
               </div>

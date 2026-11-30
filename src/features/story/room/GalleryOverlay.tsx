@@ -3,6 +3,7 @@ import { DoorOpen, LayoutGrid, X } from 'lucide-react';
 import type { RoomMode, RoomRequest } from '@/features/story/StoryRoomContext';
 import BrowseGrid from './BrowseGrid';
 import Lightbox from './Lightbox';
+import { loadReactions } from '@/features/story/reactions';
 import { webglAvailable } from './engine';
 import type { RoomEngine } from './types';
 import './room.css';
@@ -60,6 +61,10 @@ export default function GalleryOverlay({ request, onClose }: Props) {
   useEffect(() => {
     engineRef.current?.setPaused(mode !== 'walk' || lightbox !== null);
   }, [mode, lightbox]);
+
+  useEffect(() => {
+    void loadReactions();
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

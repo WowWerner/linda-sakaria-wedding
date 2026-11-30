@@ -33,6 +33,27 @@ Thresholds live in `DEFAULT_GROUPING` in `src/features/story/grouping.ts`.
 Chapter titles and lines are in `src/data/story.ts`, keyed by chapter id (`"2017"`, `"2015-2016"`, `"2019-1"` …).
 The current ones are placeholders. A chapter can also pin its cover photo with `coverId`.
 
+## Supabase setup (RSVP texts and photo reactions)
+
+The site needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (in `.env`, never committed).
+
+1. **Database**: apply `supabase/migrations/20261130170000_rsvp_sms_and_photo_reactions.sql`
+   (Supabase dashboard → SQL editor, or `supabase db push`). Until it is applied the reaction buttons stay
+   hidden and RSVPs still save as before.
+2. **SMSPortal**: in your SMSPortal account create a REST API key (Client ID + API Secret), then:
+
+   ```bash
+   supabase secrets set SMSPORTAL_CLIENT_ID=... SMSPORTAL_API_SECRET=...
+   supabase secrets set SMSPORTAL_TEST_MODE=true     # optional: SMSPortal checks the send but texts nobody
+   supabase secrets set SMSPORTAL_SENDER_ID=LindaSak  # optional, max 11 chars, needs SMSPortal approval
+   supabase functions deploy rsvp-sms
+   ```
+
+   Remove `SMSPORTAL_TEST_MODE` (`supabase secrets unset SMSPORTAL_TEST_MODE`) to go live. Each reply's SMS
+   outcome is stored on the `rsvps` row (`sms_status`, `sms_error`). Limits: one text per reply, one per
+   number per day, 60 per hour in total, and only within 15 minutes of the reply.
+   The wording lives in `supabase/functions/_shared/sms.ts` (keep the date and venue in step with `src/data/wedding.ts`).
+
 ## Where things are
 
 | Area | Files |
@@ -41,3 +62,5 @@ The current ones are placeholders. A chapter can also pin its cover photo with `
 | Story timeline | `src/features/story/StorySection.tsx`, `timeline/`, `story.css` |
 | Gallery room (three.js, lazy-loaded) | `src/features/story/room/` (`engine.ts`, `hall.ts`, `plan.ts`) |
 | Scroll effects | `src/lib/scrollFx.ts`, `src/components/Parallax.tsx`, `TiltCard.tsx`, `ScrollProgress.tsx` |
+| Photo reactions | `src/features/story/reactions.ts`, `room/ReactionBar.tsx`, migration above |
+| RSVP texts | `supabase/functions/rsvp-sms/`, `supabase/functions/_shared/sms.ts` |

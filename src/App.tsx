@@ -6,7 +6,6 @@ import ScrollProgress from '@/components/ScrollProgress';
 import Countdown from '@/components/sections/Countdown';
 import Couple from '@/components/sections/Couple';
 import DressCode from '@/components/sections/DressCode';
-import Gifts from '@/components/sections/Gifts';
 import Intro from '@/components/sections/Intro';
 import Rsvp from '@/components/sections/Rsvp';
 import Schedule from '@/components/sections/Schedule';
@@ -52,7 +51,6 @@ function App() {
         <Countdown />
         <Rsvp onWishPosted={() => setWishKey((k) => k + 1)} />
         <Wishes refreshKey={wishKey} />
-        <Gifts />
         <DressCode />
         <ThankYou />
       </main>

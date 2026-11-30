@@ -35,6 +35,29 @@ const BASE_INSIDE = `polygon(0% 100%, 100% 100%, ${100 - foldX(FOLD + 0.4)}% ${1
 const TIP_INSIDE = `polygon(${foldX(FOLD)}% ${100 - FOLD}%, ${100 - foldX(FOLD)}% ${100 - FOLD}%, 50% ${100 - TIP}%)`;
 const f = (n: number) => n.toFixed(2);
 
+/** Gold foil for the seams: banded metal that repeats along each line, plus a travelling glint. */
+function FoilDefs() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
+      <defs>
+        <linearGradient id="env-foil" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="9" spreadMethod="reflect">
+          <stop offset="0" stopColor="#6f521d" />
+          <stop offset="0.28" stopColor="#c9a352" />
+          <stop offset="0.48" stopColor="#fff3c9" />
+          <stop offset="0.62" stopColor="#d6b062" />
+          <stop offset="1" stopColor="#8f7034" />
+        </linearGradient>
+        <linearGradient id="env-glint" gradientUnits="userSpaceOnUse" x1="-30" y1="0" x2="0" y2="0">
+          <stop offset="0" stopColor="#fff6d8" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fffdf2" stopOpacity="1" />
+          <stop offset="1" stopColor="#fff6d8" stopOpacity="0" />
+          <animateTransform attributeName="gradientTransform" type="translate" values="-10 0; 140 0; 140 0" keyTimes="0; 0.55; 1" dur="5.5s" repeatCount="indefinite" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 function Seam({ lines, gold = true }: { lines: string[]; gold?: boolean }) {
   return (
     <svg className="env-seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -42,7 +65,13 @@ function Seam({ lines, gold = true }: { lines: string[]; gold?: boolean }) {
         <g key={points}>
           <polyline className="seam-shade" points={points} transform="translate(0 0.22)" />
           <polyline className="seam-edge" points={points} transform="translate(0 -0.1)" />
-          {gold && <polyline className="seam-gold" points={points} />}
+          {gold && (
+            <>
+              <polyline className="seam-gold" points={points} />
+              <polyline className="seam-spec" points={points} transform="translate(0 -0.12)" />
+              <polyline className="seam-glint" points={points} />
+            </>
+          )}
         </g>
       ))}
     </svg>
@@ -167,6 +196,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
       className={`stage ${reached('glowing') ? 'is-glowing' : ''} ${reached('open') ? 'is-open' : ''} ${reached('out') ? 'is-out' : ''}`}
     >
       <div className="stage-sticky">
+        <FoilDefs />
         <div className="env-rig">
           <div className="env-piece env-back" />
           <div className="env-piece env-light" aria-hidden>
@@ -175,10 +205,10 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
           </div>
 
           <article className="inv-card">
-            <div className="inv-grain" aria-hidden />
             <img src="/floral-corner-clear.webp" alt="" aria-hidden className="pointer-events-none absolute -left-4 -top-4 w-[50%] max-w-[360px]" />
             <img src="/floral-corner-clear.webp" alt="" aria-hidden className="pointer-events-none absolute -bottom-4 -right-4 w-[50%] max-w-[360px] rotate-180" />
-            <div className="inv-frame" />
+            <div className="inv-frame" aria-hidden />
+            <div className="inv-frame inner" aria-hidden />
             <div className="inv-sheen" aria-hidden />
             <div className="inv-foil" aria-hidden />
 

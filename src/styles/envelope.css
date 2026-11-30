@@ -23,8 +23,6 @@
   /* Flap choreography: the wax breaks first, the flap starts lifting a beat later. */
   --flap-delay: 0.12s;
   --flap-time: 1.5s;
-  /* Paper grain: sparse warm speckles, tiled. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34  0 0 0 0 .27  0 0 0 0 .17  0 0 0 -1.7 .8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   position: relative;
   height: 250vh;
   transition: --base 1.8s cubic-bezier(0.45, 0, 0.2, 1);
@@ -63,11 +61,10 @@
   --z: -12px;
   z-index: 1;
   background:
-    var(--grain),
     radial-gradient(ellipse 60% 45% at 50% 50%, rgba(255, 238, 200, 0.35), transparent 70%),
     linear-gradient(180deg, rgba(60, 48, 30, 0.35), transparent 30%, transparent 70%, rgba(60, 48, 30, 0.35)),
     url('/envelope-liner.webp') center / cover;
-  background-size: 180px 180px, auto, auto, cover;
+  background-size: auto, auto, cover;
 }
 
 .env-light {
@@ -183,30 +180,27 @@
 .env-face.left {
   clip-path: polygon(0 0, 51% 50%, 0 100%);
   background-image:
-    var(--grain),
     linear-gradient(rgba(242, 235, 221, 0.58), rgba(242, 235, 221, 0.58)),
     linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(90, 70, 40, 0.14)),
     url('/emboss-floral.webp');
-  background-position: 0 0, center, center, left center;
+  background-position: center, center, left center;
 }
 .env-face.right {
   clip-path: polygon(100% 0, 49% 50%, 100% 100%);
   background-image:
-    var(--grain),
     linear-gradient(rgba(242, 235, 221, 0.58), rgba(242, 235, 221, 0.58)),
     linear-gradient(270deg, rgba(255, 255, 255, 0.04), rgba(90, 70, 40, 0.2)),
     url('/emboss-floral.webp');
-  background-position: 0 0, center, center, right center;
+  background-position: center, center, right center;
 }
 
 .env-face.bottom {
   clip-path: polygon(0 100%, 100% 100%, 50% 48%);
   background-image:
-    var(--grain),
     linear-gradient(rgba(243, 236, 222, 0.6), rgba(243, 236, 222, 0.6)),
     linear-gradient(0deg, rgba(255, 255, 255, 0.2), rgba(90, 70, 40, 0.14)),
     url('/emboss-floral.webp');
-  background-position: 0 0, center, center, center bottom;
+  background-position: center, center, center bottom;
 }
 
 /* Flap shadow: a blurred V that grows down from the hinge while the flap stands up. */
@@ -276,11 +270,10 @@
 .env-flap-face { backface-visibility: hidden; }
 .env-flap-face.front {
   background-image:
-    var(--grain),
     linear-gradient(rgba(245, 239, 226, 0.6), rgba(245, 239, 226, 0.6)),
     linear-gradient(180deg, rgba(90, 70, 40, 0.1), rgba(255, 255, 255, 0.22) 85%),
     url('/emboss-floral.webp');
-  background-position: 0 0, center, center, center top;
+  background-position: center, center, center top;
 }
 /* Front face: catches the light as it tips up, then darkens as it turns edge-on. */
 .env-flap-face.front::after {
@@ -315,9 +308,9 @@
 }
 .env-flap-face.inside {
   transform: rotateX(180deg);
-  background-image: var(--grain), url('/envelope-liner.webp');
-  background-size: 180px 180px, cover;
-  background-position: 0 0, center;
+  background-image: url('/envelope-liner.webp');
+  background-size: cover;
+  background-position: center;
 }
 /* Inside (liner) face: in shadow just past vertical, brightening as it lies back flat. */
 .env-flap-face.inside::before {
@@ -368,9 +361,22 @@
   stroke-width: 1.25;
 }
 .env-seam .seam-gold {
-  stroke: #c8a35c;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 2px rgba(255, 230, 170, 0.8));
+  /* Half the stroke sits under the neighbouring paper edge, so ~2.5px of foil shows. */
+  stroke: url(#env-foil);
+  stroke-width: 5;
+  filter: drop-shadow(0 0.5px 0.5px rgba(90, 66, 24, 0.35));
+}
+/* Thin bright ridge along the top of the foil, like light catching a bevelled gold line. */
+.env-seam .seam-spec {
+  stroke: rgba(255, 250, 230, 0.55);
+  stroke-width: 0.6;
+}
+/* A sweep of light that travels across the envelope, flaring wherever it crosses a gold line. */
+.env-seam .seam-glint {
+  stroke: url(#env-glint);
+  stroke-width: 3.5;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 3px rgba(255, 236, 180, 0.9));
 }
 .env-flap-content {
   position: absolute;
@@ -615,14 +621,6 @@
   background: #ffffff;
 }
 .stage.is-out .inv-card { transform: translateX(-50%) translateY(0) translateZ(-1px); }
-.inv-grain {
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  background-size: 180px 180px;
-  opacity: 0.45;
-  pointer-events: none;
-}
 .inv-sheen {
   position: absolute;
   inset: 0;
@@ -673,16 +671,39 @@
   100% { opacity: 0; transform: translateX(70%); }
 }
 .inv-frame {
+  --foil: linear-gradient(
+    120deg,
+    #7d5f26 0%,
+    #b8954b 12%,
+    #f4e2a8 20%,
+    #fff8dc 23%,
+    #c9a352 30%,
+    #8a6a2c 42%,
+    #b8954b 52%,
+    #efd894 60%,
+    #fffbe8 63%,
+    #cfa955 70%,
+    #8f7034 84%,
+    #e6cc8a 94%,
+    #9c7a36 100%
+  );
   position: absolute;
   inset: 14px;
-  border: 1px solid rgba(184, 149, 75, 0.45);
+  padding: 1.5px;
   pointer-events: none;
+  background: var(--foil);
+  background-size: 260% 260%;
+  /* The highlight slides as the card tilts with the pointer or phone. */
+  background-position: calc(50% + var(--tx) * 160%) calc(50% + var(--ty) * 160%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
-.inv-frame::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(184, 149, 75, 0.25);
+.inv-frame.inner {
+  inset: 21px;
+  padding: 0.75px;
+  opacity: 0.8;
+  background-position: calc(46% + var(--tx) * 160%) calc(54% + var(--ty) * 160%);
 }
 
 @media (prefers-reduced-motion: reduce) {

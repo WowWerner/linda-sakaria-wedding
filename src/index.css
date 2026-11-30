@@ -107,6 +107,81 @@
   transition: opacity 0.4s ease;
 }
 
+/* Bride & groom: one card, a big gold ampersand across the seam between them */
+.couple-card {
+  position: relative;
+  display: grid;
+  border-radius: 2.5rem;
+  border: 1px solid #e7dfd0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, #fffdf8, #f9f6f0 75%);
+  box-shadow: 0 40px 80px -50px rgba(47, 45, 42, 0.38);
+}
+.couple-half {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.5rem 5.75rem;
+  text-align: center;
+}
+.couple-half + .couple-half { padding: 5.75rem 1.5rem 3rem; }
+.couple-divider {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(207, 176, 108, 0.7), transparent);
+}
+.couple-amp {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  padding: 0.18em 0.32em;
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(11rem, 62vw, 23rem);
+  line-height: 1;
+  color: transparent;
+  background: linear-gradient(115deg, #7d5f26 0%, #b8954b 22%, #f3e3b3 38%, #cfb06c 50%, #8a6a2c 66%, #e1c27a 82%, #957638 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 10px 18px rgba(184, 149, 75, 0.22));
+  pointer-events: none;
+  user-select: none;
+  transform: translate(-50%, -52%);
+  animation: ampShine 9s ease-in-out infinite alternate;
+}
+.reveal.is-visible .couple-amp {
+  animation: ampIn 1.5s cubic-bezier(0.2, 0.75, 0.2, 1) 0.25s both, ampShine 9s ease-in-out 1.75s infinite alternate;
+}
+@keyframes ampIn {
+  from { opacity: 0; transform: translate(-50%, -52%) scale(0.6) rotate(-10deg); }
+}
+@keyframes ampShine {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@media (min-width: 768px) {
+  .couple-card { grid-template-columns: 1fr 1fr; }
+  .couple-half,
+  .couple-half + .couple-half { padding: 4rem 2rem 4.25rem; }
+  .couple-half:first-of-type { padding-right: 6rem; }
+  .couple-half + .couple-half { padding-left: 6rem; }
+  .couple-divider {
+    top: 14%;
+    bottom: 14%;
+    left: 50%;
+    right: auto;
+    width: 1px;
+    height: auto;
+    background: linear-gradient(180deg, transparent, rgba(207, 176, 108, 0.7), transparent);
+  }
+}
+
 /* Petals */
 @keyframes petalFall {
   0% { transform: translate3d(0, -10vh, 0) rotate(0deg) rotateY(0deg); opacity: 0; }
@@ -125,4 +200,5 @@
   .petal { display: none; }
   .word-mask > span { transform: none !important; transition: none !important; }
   .parallax-layer, .tilt-card { transform: none !important; }
+  .couple-amp { animation: none !important; }
 }

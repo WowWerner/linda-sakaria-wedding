@@ -1,11 +1,22 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Loader2, Minus, Phone, Plus, Send } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageSquareText, Minus, Phone, Plus, Send } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import { couple } from '@/data/wedding';
 import { supabase } from '@/lib/supabase';
+import { uuid } from '@/lib/uuid';
+import { toMsisdn } from '../../../supabase/functions/_shared/sms';
 
 type Props = { onWishPosted: () => void };
+type SmsState = 'none' | 'sending' | 'sent';
+
+/** Asks the rsvp-sms edge function to text this reply. Quietly gives up after 12s or on any error. */
+async function requestText(id: string): Promise<boolean> {
+  const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 12_000));
+  const call = supabase.functions.invoke<{ status?: string }>('rsvp-sms', { body: { id } });
+  const res = await Promise.race([call, timeout]).catch(() => null);
+  return !!res && !res.error && res.data?.status === 'sent';
+}
 
 /** Tap-to-call for guests who would rather reply by phone. */
 function PhoneReply() {
@@ -43,6 +54,8 @@ export default function Rsvp({ onWishPosted }: Props) {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
+  const [sms, setSms] = useState<SmsState>('none');
+  const [smsTo, setSmsTo] = useState('');
 
   const reset = () => {
     setStatus('idle');
@@ -51,16 +64,21 @@ export default function Rsvp({ onWishPosted }: Props) {
     setMessage('');
     setAttending(null);
     setGuests(1);
+    setSms('none');
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError('Please enter your name.');
     if (attending === null) return setError('Please let us know if you can attend.');
+    const mobile = phone.trim();
+    if (mobile && !toMsisdn(mobile)) return setError('Please check your mobile number, e.g. 081 234 5678.');
     setError('');
     setStatus('sending');
 
+    const id = uuid();
     const { error: rsvpError } = await supabase.from('rsvps').insert({
+      id,
       name: name.trim(),
       phone: phone.trim() || null,
       attending,
@@ -77,6 +95,12 @@ export default function Rsvp({ onWishPosted }: Props) {
       if (!wishError) onWishPosted();
     }
     setStatus('sent');
+
+    if (mobile) {
+      setSmsTo(mobile);
+      setSms('sending');
+      setSms((await requestText(id)) ? 'sent' : 'none');
+    }
   };
 
   if (status === 'sent') {
@@ -88,6 +112,12 @@ export default function Rsvp({ onWishPosted }: Props) {
           <p className="mt-4 text-stone-600">
             {attending ? 'We can not wait to celebrate with you!' : 'You will be missed. Thank you for letting us know.'}
           </p>
+          {sms !== 'none' && (
+            <p className="mt-5 flex items-center justify-center gap-2 text-sm text-sage-700" role="status">
+              {sms === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquareText className="h-4 w-4" />}
+              {sms === 'sending' ? 'Sending you a confirmation text…' : `Confirmation text sent to ${smsTo}`}
+            </p>
+          )}
           <button type="button" className="btn-ghost mt-8" onClick={reset}>
             Send another reply
           </button>
@@ -109,8 +139,22 @@ export default function Rsvp({ onWishPosted }: Props) {
             <input id="name" className="field" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
           </div>
           <div>
-            <label htmlFor="phone" className="eyebrow mb-2 block">Phone (optional)</label>
-            <input id="phone" type="tel" className="field" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} placeholder="081 000 0000" />
+            <label htmlFor="phone" className="eyebrow mb-2 block">Mobile number (optional)</label>
+            <input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              className="field"
+              value={phone}
+              maxLength={30}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="081 000 0000"
+              aria-describedby="phone-hint"
+            />
+            <p id="phone-hint" className="mt-1.5 text-xs text-stone-500">
+              We will text you a confirmation of your reply.
+            </p>
           </div>
 
           <fieldset>
