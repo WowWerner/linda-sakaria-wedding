@@ -39,5 +39,5 @@
 - Love story: photos come from a shared Google Photos album via `npm run story:fetch` (self-hosted WebP in public/story, dates in src/features/story/photos.json). Grouping into moments/chapters is automatic (src/features/story/grouping.ts); chapter wording in src/data/story.ts is placeholder until the couple supply their own.
 - "Our Story" timeline sits after the Couple section and replaced the old 4-photo Gallery section; bottom nav "Gallery" became "Story".
 - Gallery room is a lazy-loaded three.js hall (the one extra dependency, `three`), with a Browse grid fallback and a swipeable photo viewer.
-- Envelope: wax seal now cracks and breaks, gold dust burst, curling two-segment top flap; phase timings unchanged.
+- Envelope: wax seal cracks and its top piece rides away with the curling two-segment top flap (no shattering, no particle burst: removed at the couple's request); stronger light bloom; phase timings unchanged.
 - `main { overflow-x: clip }` stops slide-in reveals widening the page on phones (it was cutting off fixed UI).

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import GoldDust from '@/components/envelope/GoldDust';
 import WaxSeal from '@/components/envelope/WaxSeal';
 import { couple } from '@/data/wedding';
 import '@/styles/envelope.css';
@@ -80,7 +79,6 @@ function Seam({ lines, gold = true }: { lines: string[]; gold?: boolean }) {
 
 export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
   const [phase, setPhase] = useState<Phase>('sealed');
-  const [dust, setDust] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const settled = phase === 'out';
@@ -206,7 +204,6 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
     at(() => {
       setPhase('open');
       buzz([16, 40, 10]);
-      if (!prefersReducedMotion()) setDust(true);
     }, 1100);
     at(() => setPhase('out'), 2500);
     at(onReady, 3900);
@@ -333,7 +330,6 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
         <div className="env-bloom" aria-hidden>
           <i />
         </div>
-        {dust && <GoldDust onDone={() => setDust(false)} />}
 
         <div className="env-hints pointer-events-none absolute inset-x-0 z-[8] flex justify-center">
           {phase === 'sealed' && (

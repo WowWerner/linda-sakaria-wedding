@@ -602,16 +602,6 @@
   100% { transform: translateY(1px) rotate(0.4deg); }
 }
 
-/* Gold dust canvas sits over the rig, under the hints. */
-.env-dust {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 7;
-  pointer-events: none;
-}
-
 /* Card that rises out and becomes the invitation */
 .inv-card {
   position: absolute;
