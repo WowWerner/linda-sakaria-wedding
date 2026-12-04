@@ -10,6 +10,12 @@ npm test           # photo grouping + gallery layout tests
 npm run build
 ```
 
+## Publishing
+
+The repo is connected to Vercel: every push to `main` goes live at https://linda-sakaria-wedding.vercel.app
+within a minute or two, and pushes to other branches get their own preview link. Environment variables
+(Supabase URL/key, SMSPortal keys) live in the Vercel project settings, never in the repo.
+
 ## Love story photos
 
 The timeline and the 3D gallery room are built from a shared Google Photos album.
