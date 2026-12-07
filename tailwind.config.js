@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        script: ['"Pinyon Script"', 'cursive'],
+        serif: ['"Orange Avenue"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        script: ['Runethia', '"Pinyon Script"', 'cursive'],
         sans: ['Jost', 'system-ui', 'sans-serif'],
       },
       colors: {

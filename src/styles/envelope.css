@@ -491,7 +491,7 @@
   align-items: center;
   justify-content: center;
   padding-top: 3%;
-  font-family: 'Pinyon Script', cursive;
+  font-family: 'Runethia', 'Pinyon Script', cursive;
   font-size: calc(var(--seal) * 0.25);
   line-height: 1;
   color: rgba(128, 98, 52, 0.85);

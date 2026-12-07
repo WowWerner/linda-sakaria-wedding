@@ -14,7 +14,7 @@ export default function Intro() {
       </Parallax>
       <div className="relative mx-auto max-w-2xl text-center">
         <Reveal>
-          <p className="eyebrow">The wedding of</p>
+          <p className="eyebrow">As we exchange our vows and begin a beautiful new chapter of love, commitment and togetherness</p>
         </Reveal>
         <Reveal delay={150}>
           <h2 className="mt-4 font-script text-6xl text-stone-800 sm:text-7xl">
@@ -30,7 +30,7 @@ export default function Intro() {
                 <path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
               </defs>
               <text className="fill-current font-sans text-[11px] uppercase tracking-[0.42em]">
-                <textPath href="#ring">Linda &amp; Sakaria &bull; 30 July 2027 &bull;</textPath>
+                <textPath href="#ring">Linda  &amp; Sakaria &bull; 30 July 2027 &bull;</textPath>
               </text>
             </svg>
             <div className="flex h-24 w-24 items-center justify-center rounded-full border border-gold-400 bg-ivory-50 shadow-inner">

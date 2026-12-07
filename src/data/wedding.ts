@@ -1,6 +1,6 @@
 export const couple = {
-  bride: { short: 'Linda', full: 'Linda Nlimjandu Iyambo', phone: '081 768 1463', tel: '+264817681463' },
-  groom: { short: 'Sakaria', full: 'Sakaria Pombili Nemong Shingwadja', phone: '081 208 3295', tel: '+264812083295' },
+  bride: { short: 'Linda', full: 'Linda Niinyandu Iyambo', phone: '081 768 1463', tel: '+264817681463' },
+  groom: { short: 'Sakaria', full: 'Sakaria Pombili Memory Shingwadja', phone: '081 208 3295', tel: '+264812083295' },
   initials: 'LS',
 };
 
@@ -11,6 +11,7 @@ const mapsUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=
 export type ScheduleEvent = {
   time: string;
   title: string;
+  title2: string;
   venue: string;
   place: string;
   map: string;
@@ -38,6 +39,7 @@ export const schedule: ScheduleDay[] = [
       {
         time: '10H00',
         title: 'Matrimonial Service',
+        title2: '',
         venue: 'Okahao ELCIN Church',
         place: 'Okahao, Namibia',
         map: mapsUrl('Okahao ELCIN Church, Okahao, Namibia'),
@@ -45,6 +47,7 @@ export const schedule: ScheduleDay[] = [
       {
         time: 'Time to be confirmed',
         title: 'Reception',
+        title2: '',
         venue: 'Tate Temus Hango Iyambo Residence',
         place: 'Eyaalala Iya Kashenda (Oshukwa), Namibia',
         map: mapsUrl('Tate Temus Hango Iyambo Residence, Eyaalala Iya Kashenda (Oshukwa), Namibia'),
@@ -65,6 +68,7 @@ export const schedule: ScheduleDay[] = [
         venue: 'Mr. Teemus Shingwadja Residence',
         place: 'Okaonde 2, Onamukulo, Namibia',
         map: mapsUrl('Mr. Teemus Shingwadja Residence, Okaonde 2, Onamukulo, Namibia'),
+        title2: 'THEME TO BE CONSIDERED SERIOUS & BRING ALONG YOUR DANCING SHOES',
       },
     ],
   },

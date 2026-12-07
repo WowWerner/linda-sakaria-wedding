@@ -267,7 +267,10 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
                 </div>
 
                 <div className="flex flex-col items-center">
-                  <p className="font-serif text-lg italic text-stone-500 sm:text-xl">together with their families</p>
+                  <p className="font-serif text-lg italic text-stone-500 sm:text-xl">With grateful hearts and the blessing of our families, we joyfully invite you to celebrate the beginning of our forever.
+
+Together with our families, we invite you to witness the union of
+</p>
                   <p className="eyebrow mt-2">invite you to the wedding of</p>
                   <h1 className="mt-4 font-script leading-[1.05] text-stone-800" style={{ fontSize: 'clamp(3.25rem, 9vw, 6.5rem)' }}>
                     {couple.bride.short}
@@ -280,7 +283,7 @@ export default function EnvelopeStage({ onReady }: { onReady: () => void }) {
                     <span className="hidden h-px w-10 bg-gold-400 sm:block" />
                   </div>
                   <p className="mt-3 whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-stone-500 sm:text-[11px] sm:tracking-[0.25em]">
-                    Okahao ELCIN Church &middot; 10H00
+                    Okahao ELCIN Church &middot; 10H00 AM
                   </p>
                 </div>
 

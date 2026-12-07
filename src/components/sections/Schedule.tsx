@@ -79,6 +79,9 @@ export default function Schedule() {
                         <span className="block text-sm text-stone-500">{ev.place}</span>
                       </span>
                     </p>
+                    {ev.title2 && (
+                      <p className="mt-3 text-xs font-medium uppercase tracking-[0.15em] text-gold-600">{ev.title2}</p>
+                    )}
                     <a href={ev.map} target="_blank" rel="noreferrer" className="btn-ghost mt-4">
                       <Navigation className="h-3.5 w-3.5" /> Take me there
                     </a>

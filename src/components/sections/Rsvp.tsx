@@ -183,7 +183,7 @@ export default function Rsvp({ onWishPosted }: Props) {
             <div className="grid grid-cols-2 gap-3">
               {[
                 { v: true, label: 'Joyfully accept' },
-                { v: false, label: 'Regretfully decline' },
+                { v: false, label: 'Unfortunately decline' },
               ].map((o) => (
                 <button
                   key={o.label}

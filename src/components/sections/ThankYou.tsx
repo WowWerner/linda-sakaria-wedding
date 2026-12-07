@@ -16,7 +16,7 @@ export default function ThankYou() {
         <h2 className="font-script text-7xl text-ivory-50 sm:text-8xl">Thank you!</h2>
       </Reveal>
       <Reveal delay={150}>
-        <p className="mt-4 text-xs uppercase tracking-[0.4em] text-ivory-300">Family &amp; friends</p>
+        <p className="mt-6 text-xs uppercase tracking-[0.4em] text-ivory-300">#THEZALINS</p>
       </Reveal>
       <Reveal delay={300} variant="zoom">
         <div className="mx-auto mt-12 flex h-24 w-24 items-center justify-center rounded-full border border-gold-400/60">

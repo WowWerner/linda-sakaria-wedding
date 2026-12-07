@@ -21,7 +21,7 @@ export default function StorySection() {
         title={storyCopy.title}
         subtitle={
           <>
-            {photos.length} photographs &middot; {storyYears()} years &middot; one love. Scroll through our chapters, or step inside the
+            Scroll through our chapters, or step inside the
             gallery and walk through them.
           </>
         }
